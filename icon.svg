@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bodyGrad" cx="35%" cy="22%" r="80%">
+      <stop offset="0%" stop-color="#1E2129" />
+      <stop offset="65%" stop-color="#101217" />
+      <stop offset="100%" stop-color="#07080A" />
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6B7280" />
+      <stop offset="48%" stop-color="#1F242D" />
+      <stop offset="100%" stop-color="#4B5563" />
+    </linearGradient>
+    <radialGradient id="glassGrad" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#1F3B36" />
+      <stop offset="45%" stop-color="#0F172A" />
+      <stop offset="85%" stop-color="#05070A" />
+      <stop offset="100%" stop-color="#000000" />
+    </radialGradient>
+    <radialGradient id="glintGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.72" />
+      <stop offset="55%" stop-color="#0EA5E9" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Anodized dark camera body -->
+  <rect width="512" height="512" rx="112" fill="url(#bodyGrad)" />
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+
+  <!-- Subtle rangefinder top detail -->
+  <rect x="78" y="68" width="96" height="44" rx="10" fill="#181C24" stroke="rgba(255,255,255,0.12)" stroke-width="3" />
+  <rect x="92" y="80" width="68" height="20" rx="5" fill="#0B111A" />
+
+  <!-- Iconic Leica Red Dot -->
+  <circle cx="408" cy="96" r="24" fill="#E1251B" />
+  <circle cx="401" cy="89" r="7" fill="rgba(255,255,255,0.28)" />
+
+  <!-- Machined outer lens barrel -->
+  <circle cx="256" cy="276" r="154" fill="#07080B" stroke="url(#ringGrad)" stroke-width="18" />
+  <circle cx="256" cy="276" r="134" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
+
+  <!-- Inner lens element & aperture blades -->
+  <circle cx="256" cy="276" r="118" fill="url(#glassGrad)" />
+  <circle cx="256" cy="276" r="88" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3" />
+  <circle cx="256" cy="276" r="56" fill="#030406" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+
+  <!-- Emerald optical coating glint -->
+  <circle cx="212" cy="230" r="52" fill="url(#glintGrad)" />
+  <circle cx="222" cy="236" r="12" fill="rgba(255,255,255,0.68)" />
+  <circle cx="292" cy="316" r="14" fill="rgba(225,37,27,0.25)" />
+</svg>
