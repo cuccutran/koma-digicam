@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>KOMA — Ricoh GR &amp; Leica M Digicam Simulator</title>
+  <title>KOMA — Ricoh GR, Leica M &amp; Fuji X Digicam Simulator</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-body="ricoh">
@@ -21,7 +21,7 @@
         <div class="brand-mark" title="KOMA Digicam Simulator">
           <span class="brand-dot" id="brandDot"></span>
           <span class="brand-name">KOMA</span>
-          <span class="brand-sub">GR·M</span>
+          <span class="brand-sub">GR·M·X</span>
         </div>
 
         <div class="segmented body-switch" role="group" aria-label="Camera Body">
@@ -32,6 +32,10 @@
           <button type="button" class="seg-btn" id="btnBodyLeica" data-body="leica">
             <span class="led led-leica"></span>
             <span>LEICA M11</span>
+          </button>
+          <button type="button" class="seg-btn" id="btnBodyFuji" data-body="fuji">
+            <span class="led led-fuji"></span>
+            <span>FUJI X100VI</span>
           </button>
         </div>
       </div>
@@ -193,6 +197,7 @@
           <button type="button" class="filter-btn active" data-filter="all">ALL</button>
           <button type="button" class="filter-btn" data-filter="ricoh">RICOH</button>
           <button type="button" class="filter-btn" data-filter="leica">LEICA</button>
+          <button type="button" class="filter-btn" data-filter="fuji">FUJI</button>
           <button type="button" class="filter-btn" data-filter="custom">CUSTOM</button>
         </div>
         <div class="recipe-tagline" id="recipeTagline">Punchy slide contrast, rich cyan-blues &amp; golden highlights</div>
