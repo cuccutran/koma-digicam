@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KOMA" />
+  <meta name="theme-color" content="#0B0C0F" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>KOMA — Ricoh GR &amp; Leica M Digicam Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-body="ricoh">
+  <div class="app-shell">
+    <!-- TOP CONTROL BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" title="KOMA Digicam Simulator">
+          <span class="brand-dot" id="brandDot"></span>
+          <span class="brand-name">KOMA</span>
+          <span class="brand-sub">GR·M</span>
+        </div>
+
+        <div class="segmented body-switch" role="group" aria-label="Camera Body">
+          <button type="button" class="seg-btn active" id="btnBodyRicoh" data-body="ricoh">
+            <span class="led led-ricoh"></span>
+            <span>RICOH GR III</span>
+          </button>
+          <button type="button" class="seg-btn" id="btnBodyLeica" data-body="leica">
+            <span class="led led-leica"></span>
+            <span>LEICA M11</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="segmented source-switch" role="group" aria-label="Input Source">
+          <button type="button" class="seg-btn" id="btnSourceLive" data-source="live">LIVE CAM</button>
+          <button type="button" class="seg-btn active" id="btnSourceDemo" data-source="demo">DEMO STUDIO</button>
+          <button type="button" class="seg-btn" id="btnSourceUpload" data-source="upload">UPLOAD</button>
+        </div>
+
+        <div class="context-pills" id="demoSceneBar">
+          <button type="button" class="pill-btn active" data-scene="tokyo">Shinjuku</button>
+          <button type="button" class="pill-btn" data-scene="bauhaus">Bauhaus</button>
+          <button type="button" class="pill-btn" data-scene="studio">Studio</button>
+        </div>
+
+        <div class="context-pills hidden" id="liveCamBar">
+          <button type="button" class="pill-btn" id="btnFlipCam" title="Switch Front / Rear Camera">Flip</button>
+          <button type="button" class="pill-btn active" id="btnMirrorCam" title="Mirror Selfie Feed">Mirror</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="tool-btn" id="btnAspect" title="Cycle Aspect Ratio">
+          <span id="aspectLabel">3:2</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnOverlay" title="Cycle Grid / Rangefinder Framelines (G)">
+          <span id="overlayLabel">RF</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnDateStamp" title="Toggle Quartz Date Stamp">DATE</button>
+        <button type="button" class="tool-btn active" id="btnGalleryFrame" title="Toggle Matte Gallery Border Frame">FRAME</button>
+        <button type="button" class="tool-btn" id="btnTimer" title="Self-Timer">
+          <span id="timerLabel">OFF</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnMute" title="Toggle Shutter Sound">SFX</button>
+        <button type="button" class="tool-btn roll-btn" id="btnOpenGallery" title="Open Film Roll Gallery">
+          <span>ROLL</span>
+          <span class="shot-badge" id="shotCountBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- NON-BLOCKING STATUS BANNER -->
+    <div class="status-banner hidden" id="statusBanner" role="status">
+      <span id="statusBannerText"></span>
+      <button type="button" class="banner-close" id="btnDismissBanner" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- MAIN VIEWFINDER STAGE -->
+    <main class="viewfinder-stage" id="viewfinderStage">
+      <div class="vf-housing" id="vfHousing">
+        <div class="vf-frame" id="vfFrame">
+          <canvas id="viewfinderCanvas" width="1200" height="800"></canvas>
+
+          <!-- Rangefinder / Grid SVG Overlays -->
+          <div class="vf-overlay" id="vfOverlay" data-mode="rf">
+            <!-- Rule of Thirds Grid + Horizon -->
+            <svg class="overlay-grid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="33.33" y1="0" x2="33.33" y2="100" />
+              <line x1="66.66" y1="0" x2="66.66" y2="100" />
+              <line x1="0" y1="33.33" x2="100" y2="33.33" />
+              <line x1="0" y1="66.66" x2="100" y2="66.66" />
+              <line class="horizon-tick" x1="42" y1="50" x2="47" y2="50" />
+              <line class="horizon-tick" x1="53" y1="50" x2="58" y2="50" />
+            </svg>
+
+            <!-- Leica M Rangefinder Bright-line Framelines -->
+            <svg class="overlay-rf" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <!-- Outer 28mm/35mm bright-line corner brackets -->
+              <g class="rf-lines">
+                <path d="M 16 14 L 16 8 L 28 8" />
+                <path d="M 104 14 L 104 8 L 92 8" />
+                <path d="M 16 66 L 16 72 L 28 72" />
+                <path d="M 104 66 L 104 72 L 92 72" />
+                <!-- Top/bottom center notches -->
+                <path d="M 56 8 L 64 8" />
+                <path d="M 56 72 L 64 72" />
+              </g>
+              <!-- Center focusing rangefinder patch -->
+              <rect class="rf-patch" x="53" y="34" width="14" height="12" rx="1" />
+              <line class="rf-cross" x1="58" y1="40" x2="62" y2="40" />
+              <line class="rf-cross" x1="60" y1="38" x2="60" y2="42" />
+            </svg>
+          </div>
+
+          <!-- Tap-to-Focus Reticle -->
+          <div class="focus-reticle hidden" id="focusReticle" aria-hidden="true">
+            <span></span>
+          </div>
+
+          <!-- Top-Right Live Histogram -->
+          <button type="button" class="hist-widget" id="histWidget" title="Toggle Live Histogram">
+            <canvas id="histogramCanvas" width="128" height="44"></canvas>
+            <span class="hist-label">HIST</span>
+          </button>
+
+          <!-- Top-Left Mode Badge -->
+          <div class="vf-badge-top" id="vfRecipeBadge">
+            <span class="vf-badge-dot" id="vfBadgeDot"></span>
+            <span id="vfBadgeText">RAW PREVIEW</span>
+          </div>
+
+          <!-- Quartz Date Stamp Preview inside Viewfinder -->
+          <div class="vf-date-preview hidden" id="vfDatePreview">'26 12 31</div>
+
+          <!-- One-tap Mobile Camera Prompt -->
+          <button type="button" class="vf-mobile-cam-cta hidden" id="btnMobileCamCta">
+            <span class="cta-dot"></span>
+            <span>USE IPHONE CAMERA</span>
+          </button>
+
+          <!-- Self-Timer Countdown -->
+          <div class="timer-overlay hidden" id="timerOverlay">
+            <span id="timerNumber">3</span>
+          </div>
+
+          <!-- Shutter Blackout Flash -->
+          <div class="shutter-flash" id="shutterFlash"></div>
+        </div>
+
+        <!-- Telemetry Strip directly beneath frame -->
+        <div class="vf-telemetry">
+          <div class="telemetry-readout" id="telemetryReadout">
+            <span id="telLens">28mm f/2.8</span>
+            <span class="tel-sep">·</span>
+            <span id="telShutter">1/250s</span>
+            <span class="tel-sep">·</span>
+            <span id="telIso">ISO 400</span>
+            <span class="tel-sep">·</span>
+            <span class="tel-ev" id="telEv">EV +0.0</span>
+            <span class="tel-sep">·</span>
+            <span class="tel-recipe" id="telRecipe">GR POSITIVE FILM</span>
+          </div>
+
+          <div class="telemetry-actions">
+            <span class="engine-pill" id="enginePill">WEBGL2</span>
+            <button type="button" class="compare-btn" id="btnCompare" title="Hold to view unprocessed RAW (Space)">
+              HOLD RAW
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drag-and-Drop Photo Overlay -->
+      <div class="drop-overlay hidden" id="dropOverlay">
+        <div class="drop-card">
+          <div class="drop-title">Drop Photo into Viewfinder</div>
+          <div class="drop-sub">JPG, PNG, or WebP · Graded locally in your browser</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM TACTILE CAMERA DECK -->
+    <section class="camera-deck">
+      <!-- Recipe Strip Header + Filter Pills -->
+      <div class="deck-strip-head">
+        <div class="filter-pills" role="tablist" aria-label="Filter Film Recipes">
+          <button type="button" class="filter-btn active" data-filter="all">ALL</button>
+          <button type="button" class="filter-btn" data-filter="ricoh">RICOH</button>
+          <button type="button" class="filter-btn" data-filter="leica">LEICA</button>
+          <button type="button" class="filter-btn" data-filter="custom">CUSTOM</button>
+        </div>
+        <div class="recipe-tagline" id="recipeTagline">Punchy slide contrast, rich cyan-blues &amp; golden highlights</div>
+      </div>
+
+      <!-- Horizontal Film Recipe Cards -->
+      <div class="recipe-strip" id="recipeStrip" role="list"></div>
+
+      <!-- Primary Camera Action Row -->
+      <div class="deck-controls">
+        <!-- EV Compensation Dial -->
+        <div class="ev-control">
+          <div class="ev-header">
+            <span class="ev-title">EXPOSURE COMP</span>
+            <span class="ev-value" id="evValueLabel">+0.0 EV</span>
+          </div>
+          <div class="ev-dial-row">
+            <button type="button" class="ev-step-btn" id="btnEvMinus" aria-label="Decrease Exposure">−</button>
+            <div class="ev-wheel" id="evWheel" title="Scroll or drag to adjust EV (-2.0 to +2.0)" tabindex="0">
+              <div class="ev-track" id="evTrack"></div>
+              <div class="ev-needle"></div>
+            </div>
+            <button type="button" class="ev-step-btn" id="btnEvPlus" aria-label="Increase Exposure">+</button>
+          </div>
+        </div>
+
+        <!-- Machined Metallic Shutter Button -->
+        <div class="shutter-wrap">
+          <button type="button" class="shutter-btn" id="btnShutter" aria-label="Take Photo (Enter or C)">
+            <span class="shutter-outer">
+              <span class="shutter-ring"></span>
+              <span class="shutter-inner"></span>
+            </span>
+          </button>
+          <div class="shutter-hint">ENTER / C · SPACE RAW</div>
+        </div>
+
+        <!-- Right Controls: Recipe Lab & Last Shot Thumbnail -->
+        <div class="deck-right">
+          <button type="button" class="lab-toggle-btn" id="btnToggleLab">
+            <span>RECIPE LAB</span>
+            <span class="lab-chevron" id="labChevron">▴</span>
+          </button>
+
+          <button type="button" class="last-shot-btn" id="btnLastShot" title="Open Film Roll Gallery">
+            <img id="lastShotThumb" class="hidden" alt="Last captured frame" />
+            <span class="last-shot-empty" id="lastShotEmpty">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Recipe Lab Drawer -->
+      <div class="recipe-lab hidden" id="recipeLabPanel">
+        <div class="lab-top">
+          <div class="lab-title-group">
+            <span class="lab-title">RECIPE LAB</span>
+            <span class="lab-subtitle" id="labBaseName">Tuning GR Positive Film</span>
+          </div>
+
+          <div class="lab-actions">
+            <input type="text" class="lab-name-input" id="customRecipeName" placeholder="Recipe name..." maxlength="28" />
+            <button type="button" class="lab-btn lab-btn-primary" id="btnSaveRecipe">SAVE</button>
+            <button type="button" class="lab-btn" id="btnResetLab">RESET</button>
+            <button type="button" class="lab-btn lab-btn-danger hidden" id="btnDeleteRecipe">DELETE</button>
+          </div>
+        </div>
+
+        <div class="lab-sliders">
+          <label class="slider-item">
+            <span class="slider-head"><span>Contrast</span><output id="valContrast">1.24</output></span>
+            <input type="range" id="slContrast" min="0.6" max="1.8" step="0.02" value="1.24" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Shadows</span><output id="valShadows">-0.08</output></span>
+            <input type="range" id="slShadows" min="-0.6" max="0.6" step="0.02" value="-0.08" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Highlights</span><output id="valHighlights">-0.04</output></span>
+            <input type="range" id="slHighlights" min="-0.6" max="0.6" step="0.02" value="-0.04" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Matte Fade</span><output id="valFade">0.02</output></span>
+            <input type="range" id="slFade" min="0" max="0.5" step="0.01" value="0.02" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Warmth (Temp)</span><output id="valTemp">0.04</output></span>
+            <input type="range" id="slTemp" min="-0.5" max="0.5" step="0.02" value="0.04" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Saturation</span><output id="valSaturation">1.18</output></span>
+            <input type="range" id="slSaturation" min="0" max="1.8" step="0.02" value="1.18" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Clarity (3D Pop)</span><output id="valClarity">0.32</output></span>
+            <input type="range" id="slClarity" min="0" max="1.0" step="0.02" value="0.32" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Vignette</span><output id="valVignette">0.34</output></span>
+            <input type="range" id="slVignette" min="0" max="0.85" step="0.02" value="0.34" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Film Grain</span><output id="valGrain">0.14</output></span>
+            <input type="range" id="slGrain" min="0" max="0.8" step="0.02" value="0.14" />
+          </label>
+          <label class="slider-item">
+            <span class="slider-head"><span>Halation</span><output id="valHalation">0.08</output></span>
+            <input type="range" id="slHalation" min="0" max="0.9" step="0.02" value="0.08" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Video kept render-active (not display:none) so iOS WebKit decodes frames continuously -->
+  <video id="webcamVideo" playsinline autoplay muted class="sr-video"></video>
+  <input type="file" id="photoUploadInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
+
+  <!-- FILM ROLL GALLERY DRAWER -->
+  <div class="drawer-backdrop hidden" id="galleryBackdrop">
+    <aside class="gallery-drawer" role="dialog" aria-label="Film Roll Gallery">
+      <div class="gallery-head">
+        <div>
+          <div class="gallery-title">FILM ROLL</div>
+          <div class="gallery-sub" id="galleryCountText">0 frames captured this session</div>
+        </div>
+        <button type="button" class="icon-close-btn" id="btnCloseGallery" aria-label="Close Gallery">&times;</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-empty">Press the shutter button (or Enter) to capture your first frame.</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FULLSCREEN LIGHTBOX MODAL -->
+  <div class="lightbox hidden" id="lightboxModal" role="dialog" aria-label="Captured Photo Preview">
+    <div class="lightbox-top">
+      <div class="lightbox-meta" id="lightboxMeta">RICOH GR III · GR Positive Film</div>
+      <div class="lightbox-actions">
+        <button type="button" class="lab-btn lab-btn-primary" id="btnLightboxDownload">DOWNLOAD JPG</button>
+        <button type="button" class="lab-btn lab-btn-danger" id="btnLightboxDelete">DELETE</button>
+        <button type="button" class="icon-close-btn" id="btnCloseLightbox" aria-label="Close Preview">&times;</button>
+      </div>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImage" alt="Captured frame preview" />
+    </div>
+  </div>
+
+  <!-- Classic defer scripts (works via http:// and direct file://) -->
+  <script defer src="js/recipes.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/demo-scenes.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
