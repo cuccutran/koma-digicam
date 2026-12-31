@@ -15,6 +15,7 @@
 
   --ricoh-green: #22C55E;
   --leica-red: #E1251B;
+  --fuji-teal: #14B8A6;
   --quartz-amber: #FF8A2A;
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -25,6 +26,12 @@ body[data-body="leica"] {
   --accent: #E1251B;
   --accent-soft: rgba(225, 37, 27, 0.18);
   --accent-glow: rgba(225, 37, 27, 0.42);
+}
+
+body[data-body="fuji"] {
+  --accent: #14B8A6;
+  --accent-soft: rgba(20, 184, 166, 0.18);
+  --accent-glow: rgba(20, 184, 166, 0.42);
 }
 
 *, *::before, *::after {
@@ -178,6 +185,7 @@ button {
 
 .led-ricoh { background: var(--ricoh-green); }
 .led-leica { background: var(--leica-red); }
+.led-fuji { background: var(--fuji-teal); }
 
 .seg-btn.active .led-ricoh {
   opacity: 1;
@@ -187,6 +195,11 @@ button {
 .seg-btn.active .led-leica {
   opacity: 1;
   box-shadow: 0 0 8px rgba(225, 37, 27, 0.85);
+}
+
+.seg-btn.active .led-fuji {
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(20, 184, 166, 0.85);
 }
 
 .context-pills {
