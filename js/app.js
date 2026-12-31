@@ -78,6 +78,7 @@
   const els = {
     btnBodyRicoh: $('btnBodyRicoh'),
     btnBodyLeica: $('btnBodyLeica'),
+    btnBodyFuji: $('btnBodyFuji'),
     btnSourceLive: $('btnSourceLive'),
     btnSourceDemo: $('btnSourceDemo'),
     btnSourceUpload: $('btnSourceUpload'),
@@ -198,13 +199,15 @@
   }
 
   function getSimulatedExposure(params) {
-    const iso = params.grain > 0.36 ? 3200
+    const isZeroGrain = (params.grain || 0) <= 0.01;
+    const iso = isZeroGrain ? 250
+      : params.grain > 0.36 ? 3200
       : params.grain > 0.24 ? 1600
       : params.grain > 0.16 ? 800
       : 400;
     const shutter = state.ev <= -1 ? '1/1000s'
       : state.ev < -0.2 ? '1/500s'
-      : state.ev <= 0.4 ? '1/250s'
+      : state.ev <= 0.4 ? (isZeroGrain ? '1/200s' : '1/250s')
       : state.ev <= 1.2 ? '1/125s'
       : '1/60s';
     return { iso: iso, shutter: shutter };
@@ -266,7 +269,9 @@
 
     filtered.forEach(function (recipe) {
       const builtInIdx = Digicam.RECIPES.findIndex(function (b) { return b.id === recipe.id; });
-      const hotkey = builtInIdx >= 0 && builtInIdx < 10 ? String((builtInIdx + 1) % 10) : '';
+      const hotkey = recipe.id === 'fuji-classic-chrome'
+        ? 'F'
+        : (builtInIdx >= 0 && builtInIdx < 10 ? String((builtInIdx + 1) % 10) : '');
 
       const card = document.createElement('button');
       card.type = 'button';
@@ -339,6 +344,7 @@
     document.body.setAttribute('data-body', bodyId);
     els.btnBodyRicoh.classList.toggle('active', bodyId === 'ricoh');
     els.btnBodyLeica.classList.toggle('active', bodyId === 'leica');
+    els.btnBodyFuji.classList.toggle('active', bodyId === 'fuji');
 
     if (!keepRecipe) {
       const defId = Digicam.BODIES[bodyId].defaultRecipe;
@@ -697,6 +703,11 @@
       Digicam.Audio.playDialTick();
       setBody('leica', false);
     });
+    els.btnBodyFuji.addEventListener('click', function () {
+      Digicam.Audio.unlock();
+      Digicam.Audio.playDialTick();
+      setBody('fuji', false);
+    });
 
     // Source mode switch
     els.btnSourceLive.addEventListener('click', function () {
@@ -999,7 +1010,16 @@
       if (e.key === 'b' || e.key === 'B') {
         Digicam.Audio.unlock();
         Digicam.Audio.playDialTick();
-        setBody(state.bodyId === 'ricoh' ? 'leica' : 'ricoh', false);
+        const order = ['ricoh', 'leica', 'fuji'];
+        const nextBody = order[(order.indexOf(state.bodyId) + 1) % order.length];
+        setBody(nextBody, false);
+        return;
+      }
+
+      if (e.key === 'f' || e.key === 'F') {
+        Digicam.Audio.unlock();
+        Digicam.Audio.playDialTick();
+        selectRecipe('fuji-classic-chrome');
         return;
       }
 
