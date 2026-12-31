@@ -1,0 +1,18 @@
+{
+  "name": "KOMA — Ricoh & Leica Digicam",
+  "short_name": "KOMA",
+  "description": "Real-time WebGL2 Ricoh GR III & Leica M11 film simulation digicam",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0C0F",
+  "theme_color": "#0B0C0F",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
