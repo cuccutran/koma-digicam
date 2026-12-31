@@ -58,6 +58,20 @@
       defaultRecipe: 'leica-classic',
       framelines: [28, 35, 50],
       badge: 'M11'
+    },
+    fuji: {
+      id: 'fuji',
+      brand: 'FUJIFILM',
+      model: 'X100VI',
+      lens: 'FUJINON 23mm f/2 ASPH',
+      equiv: '35mm',
+      aperture: 'f/2',
+      accent: '#14B8A6',
+      accentSoft: 'rgba(20, 184, 166, 0.18)',
+      shutterStyle: 'leaf',
+      defaultRecipe: 'fuji-classic-chrome',
+      framelines: [28, 35, 50],
+      badge: 'X100'
     }
   };
 
@@ -365,6 +379,36 @@
           -0.03, 0.01, 1.12
         ]
       })
+    },
+    {
+      id: 'fuji-classic-chrome',
+      body: 'fuji',
+      name: 'Fuji Classic Chrome',
+      shortName: 'Classic Chr.',
+      tagline: 'DR100 · H-2 S-1 · Color +1 · Sharp +2 · Grain Off',
+      swatch: ['#475569', '#A87C63', '#B8C49E'],
+      params: makeParams({
+        exposure: -0.10,
+        contrast: 1.06,
+        shadows: 0.14,
+        highlights: -0.26,
+        fade: 0.035,
+        temp: -0.05,
+        tint: 0.035,
+        saturation: 0.90,
+        clarity: 0.28,
+        vignette: 0.14,
+        grain: 0.0,
+        halation: 0.0,
+        chromatic: 0.02,
+        shadowTint: [-0.015, 0.005, 0.022],
+        highlightTint: [0.012, 0.006, 0.008],
+        colorMatrix: [
+          1.03, -0.02, -0.01,
+          0.01, 0.96, 0.03,
+          -0.02, 0.04, 0.98
+        ]
+      })
     }
   ];
 
@@ -375,15 +419,17 @@
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
       return parsed.map(function (r) {
+        const cleanBody = r.body === 'leica' ? 'leica' : (r.body === 'fuji' ? 'fuji' : 'ricoh');
+        const defaultSwatch = cleanBody === 'leica'
+          ? ['#E1251B', '#404040', '#F5F5F4']
+          : (cleanBody === 'fuji' ? ['#14B8A6', '#475569', '#E2E8F0'] : ['#22C55E', '#334155', '#E2E8F0']);
         return {
           id: String(r.id),
-          body: r.body === 'leica' ? 'leica' : 'ricoh',
+          body: cleanBody,
           name: String(r.name || 'Custom Recipe'),
           shortName: String(r.shortName || r.name || 'Custom').slice(0, 12),
           tagline: String(r.tagline || 'Custom saved look'),
-          swatch: Array.isArray(r.swatch) && r.swatch.length === 3
-            ? r.swatch
-            : (r.body === 'leica' ? ['#E1251B', '#404040', '#F5F5F4'] : ['#22C55E', '#334155', '#E2E8F0']),
+          swatch: Array.isArray(r.swatch) && r.swatch.length === 3 ? r.swatch : defaultSwatch,
           isCustom: true,
           params: makeParams(r.params || {})
         };
@@ -397,15 +443,17 @@
     const existing = Digicam.loadCustomRecipes();
     const id = recipe.id || 'custom-' + Date.now();
     const cleanName = String(recipe.name || 'Custom Look').trim().slice(0, 32);
+    const cleanBody = recipe.body === 'leica' ? 'leica' : (recipe.body === 'fuji' ? 'fuji' : 'ricoh');
+    const defaultSwatch = cleanBody === 'leica'
+      ? ['#E1251B', '#52525B', '#F5F5F4']
+      : (cleanBody === 'fuji' ? ['#14B8A6', '#475569', '#F1F5F9'] : ['#22C55E', '#334155', '#F1F5F9']);
     const entry = {
       id: id,
-      body: recipe.body === 'leica' ? 'leica' : 'ricoh',
+      body: cleanBody,
       name: cleanName,
       shortName: cleanName.slice(0, 11),
       tagline: recipe.tagline || 'Saved in Recipe Lab',
-      swatch: Array.isArray(recipe.swatch) && recipe.swatch.length === 3
-        ? recipe.swatch
-        : (recipe.body === 'leica' ? ['#E1251B', '#52525B', '#F5F5F4'] : ['#22C55E', '#334155', '#F1F5F9']),
+      swatch: Array.isArray(recipe.swatch) && recipe.swatch.length === 3 ? recipe.swatch : defaultSwatch,
       isCustom: true,
       params: makeParams(recipe.params || {})
     };
